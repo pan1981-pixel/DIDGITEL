@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ДІДЖИТЕЛ · Тендерна аналітика</title>
+<meta name="description" content="Інтерактивний дашборд закупівель Prozorro: ринок, учасники, переможці, ціни, періоди поставок.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23338ced'/><stop offset='1' stop-color='%23e76624'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><text x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'>Д</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="brand-mark">Д</div>
+      <div><b>ДІДЖИТЕЛ</b><small>Тендерна аналітика</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-label">Ринок Prozorro</div>
+      <button data-view="overview" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Огляд</button>
+      <button data-view="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Ринок і динаміка</button>
+      <button data-view="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6-.3 4.8 1.2 5.5 4.4"/></svg>Учасники й переможці</button>
+      <button data-view="delivery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Періоди поставок</button>
+      <button data-view="registry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Реєстр закупівель</button>
+      <div class="nav-label">Пайки та набори</div>
+      <button data-view="rations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>Ринок ДПНП / ПНСП</button>
+      <button data-view="digitel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>ДІДЖИТЕЛ vs конкуренти</button>
+      <button data-view="ngu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>НГУ та прогноз 2027</button>
+      <button data-view="aoz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>АОЗ · Каталог 2027</button>
+    </nav>
+    <div class="side-foot" id="foot"></div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <button class="btn menu-btn" id="menuBtn" aria-label="Меню">☰ Меню</button>
+        <h1 id="title">Огляд ринку</h1>
+        <p id="subtitle"></p>
+      </div>
+    </div>
+
+    <div class="filters" id="filters">
+      <div class="f">Період
+        <select id="fFrom" aria-label="Від місяця"></select>—<select id="fTo" aria-label="До місяця"></select>
+      </div>
+      <div class="f">Регіон <select id="fRegion"><option value="">Усі</option></select></div>
+      <div class="f">Процедура <select id="fType"><option value="">Усі</option></select></div>
+      <label class="f toggle"><input type="checkbox" id="fCompet"> Лише конкурентні процедури</label>
+      <div class="spacer"></div>
+      <button class="btn" id="fReset">Скинути</button>
+      <div class="chips" id="fCats" style="flex-basis:100%"></div>
+    </div>
+
+    <!-- ============ OVERVIEW -->
+    <section class="view active" id="v-overview">
+      <div class="kpis" id="ovKpis"></div>
+      <div class="grid">
+        <div class="card c8"><div class="card-head"><div><h3>Закупівлі за місяцями</h3><div class="sub">Очікувана вартість за датою оголошення, з ПДВ, за товарними групами</div></div><div class="tabs" id="ovMetric"><button data-m="b" class="on">Вартість</button><button data-m="n">Кількість</button></div></div><div class="chart tall" id="ovMonthly"></div></div>
+        <div class="card c4"><h3>Структура за товарними групами</h3><div class="sub">Частка очікуваної вартості</div><div class="chart tall" id="ovCats"></div></div>
+        <div class="card c6"><h3>Топ-10 замовників</h3><div class="sub">За очікуваною вартістю, з ПДВ</div><div class="chart" id="ovCustomers"></div></div>
+        <div class="card c6"><h3>Топ-10 переможців</h3><div class="sub">За сумою переможних пропозицій, з ПДВ</div><div class="chart" id="ovWinners"></div></div>
+        <div class="card c12"><h3>Головне</h3><div class="sub">Автоматичні висновки за поточними фільтрами</div><ul class="insights" id="ovInsights"></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ MARKET -->
+    <section class="view" id="v-market">
+      <div class="grid">
+        <div class="card c6"><h3>Рівень конкуренції</h3><div class="sub">Закупівлі за кількістю учасників</div><div class="chart" id="mkCompet"></div></div>
+        <div class="card c6"><h3>Способи закупівлі</h3><div class="sub">Кількість та вартість за видом процедури</div><div class="chart" id="mkTypes"></div></div>
+        <div class="card c7"><h3>Регіони</h3><div class="sub">Очікувана вартість за регіоном замовника, з ПДВ</div><div class="chart xl" id="mkRegions"></div></div>
+        <div class="card c5"><h3>Падіння ціни на аукціоні</h3><div class="sub">Середня економіка: на скільки переможна ціна нижча за початкову, за товарними групами</div><div class="chart short" id="mkDrop"></div>
+          <h3 style="margin-top:18px">Статуси закупівель</h3><div class="sub">Скільки закупівель завершено, не відбулось, скасовано</div><div class="chart short" id="mkStatus"></div></div>
+        <div class="card c12"><h3>Категорії CPV</h3><div class="sub">Топ-15 кодів CPV за очікуваною вартістю</div><div class="chart" id="mkCpv"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ PLAYERS -->
+    <section class="view" id="v-players">
+      <div class="kpis" id="plKpis"></div>
+      <div class="grid">
+        <div class="card c7"><div class="card-head"><div><h3>Топ-15 переможців</h3><div class="sub">Сума переможних пропозицій, з ПДВ</div></div><div class="tabs" id="plMetric"><button data-m="sum" class="on">Сума</button><button data-m="wins">Перемоги</button><button data-m="qty">Кількість предмета</button></div></div><div class="chart tall" id="plTop"></div></div>
+        <div class="card c5"><h3>Активність vs результативність</h3><div class="sub">Участі (лог. шкала) і частка перемог; розмір — сума перемог. Учасники з ≥3 участями</div><div class="chart tall" id="plScatter"></div></div>
+        <div class="card c12"><h3>Рейтинг учасників</h3><div class="sub">Натисніть рядок, щоб відкрити профіль учасника</div><div id="plTable"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ DELIVERY -->
+    <section class="view" id="v-delivery">
+      <div class="grid">
+        <div class="card c12"><h3>Обсяг діючих договорів за місяцями</h3><div class="sub">Сума переможних пропозицій, рівномірно розподілена між датою початку та закінчення договору (ринок CPV 1589, з ПДВ)</div><div class="chart" id="dvActive"></div></div>
+        <div class="card c7"><h3>Пайки: строки поставки за групами замовників</h3><div class="sub">Сума договорів за місяцем строку поставки («поставка до»), млн грн з ПДВ. Договори ДПНП/ПНСП + лоти НГУ</div><div class="chart tall" id="dvHeat"></div></div>
+        <div class="card c5"><h3>Тривалість договорів</h3><div class="sub">Від початку до закінчення дії, днів (переможні договори ринку)</div><div class="chart tall" id="dvDur"></div></div>
+        <div class="card c12"><h3>Найбільші договори на шкалі часу</h3><div class="sub">Топ-25 переможних пропозицій за сумою: період дії договору; колір — товарна група, ДІДЖИТЕЛ — помаранчевий</div><div class="chart xl" id="dvGantt"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ REGISTRY -->
+    <section class="view" id="v-registry">
+      <div class="card"><div id="rgTable"></div></div>
+    </section>
+
+    <!-- ============ RATIONS -->
+    <section class="view" id="v-rations">
+      <div class="kpis" id="raKpis"></div>
+      <div class="grid">
+        <div class="card c7"><h3>Частки постачальників</h3><div class="sub">Сума договорів 2026, з ПДВ; ДІДЖИТЕЛ виділено</div><div class="chart tall" id="raShares"></div></div>
+        <div class="card c5"><h3>Замовники</h3><div class="sub">Сума договорів за групою замовників</div><div class="chart tall" id="raGroups"></div></div>
+        <div class="card c12"><h3>Ціна ДПНП за одиницю в часі</h3><div class="sub">Кожна точка — договір; вісь X — строк поставки, Y — ціна за пайок, грн з ПДВ; розмір — кількість пайків</div><div class="chart tall" id="raPrice"></div></div>
+        <div class="card c12"><h3>Договори</h3><div class="sub">Переможці по лотах, з ПДВ</div><div id="raTable"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ DIGITEL -->
+    <section class="view" id="v-digitel">
+      <div class="kpis" id="dgKpis"></div>
+      <div class="grid">
+        <div class="card c5"><h3>Результати участі ДІДЖИТЕЛ</h3><div class="sub">Звіт тендерного відділу: усі тендери з рішенням «ТАК»</div><div class="chart" id="dgRes"></div></div>
+        <div class="card c7"><h3>Участі та перемоги за місяцями</h3><div class="sub">За датою подання пропозицій</div><div class="chart" id="dgMonthly"></div></div>
+        <div class="card c7"><h3>Конкуренти «віч-на-віч»</h3><div class="sub">У скількох лотах зустрілись із ДІДЖИТЕЛ і наскільки дешевше/дорожче подавались (ставки 2026)</div><div class="chart tall" id="dgH2H"></div></div>
+        <div class="card c5"><h3>Розрив до ДІДЖИТЕЛ</h3><div class="sub">Різниця ставки конкурента до ставки ДІДЖИТЕЛ у тому самому лоті, %</div><div class="chart tall" id="dgGap"></div></div>
+        <div class="card c12"><h3>Реєстр тендерного відділу</h3><div class="sub">Рішення про участь і результат</div><div id="dgTable"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ NGU -->
+    <section class="view" id="v-ngu">
+      <div class="kpis" id="nguKpis"></div>
+      <div class="grid">
+        <div class="card c7"><h3>Лоти НГУ за кварталами</h3><div class="sub">Очікувана вартість лотів: з договором vs не відбулись, з ПДВ</div><div class="chart" id="nguQ"></div></div>
+        <div class="card c5"><h3>Прогноз закупівель НГУ на 2027</h3><div class="sub">Три сценарії, грн з ПДВ</div><div class="chart" id="nguF"></div></div>
+        <div class="card c6"><h3>Переможці НГУ</h3><div class="sub">Сума договорів і оплачено за звітами</div><div class="chart tall" id="nguW"></div></div>
+        <div class="card c6"><h3>Ціна набору за видом пайка</h3><div class="sub">Медіана ціни за набір, грн з ПДВ, за періодами</div><div class="chart tall" id="nguP"></div></div>
+        <div class="card c12"><h3>Лоти НГУ</h3><div id="nguTable"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ AOZ -->
+    <section class="view" id="v-aoz">
+      <div class="kpis" id="aozKpis"></div>
+      <div class="grid">
+        <div class="card c12"><h3>Пропозиції по лотах</h3><div class="sub">Ціна комплекту (людино-доба), грн з ПДВ: кожна точка — пропозиція учасника; ★ — переможець</div><div class="chart xl" id="aozDots"></div></div>
+        <div class="card c6"><h3>Переможці Каталогу 2027</h3><div class="sub">Сума договорів, з ПДВ</div><div class="chart tall" id="aozW"></div></div>
+        <div class="card c6"><h3>Обсяг за базовими областями</h3><div class="sub">Людино-діб у лоті: ЗСУ / ДССТ</div><div class="chart tall" id="aozReg"></div></div>
+        <div class="card c12"><h3>Лоти</h3><div id="aozTable"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="btn x" id="drawerX">✕</button>
+  <div id="drawerBody"></div>
+</aside>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
