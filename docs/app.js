@@ -435,7 +435,7 @@ function openOrg(oi) {
       xAxis: axisCat({ data: months.map(mLabel) }), yAxis: axisVal(),
       series: [vbar(oi === DIG_ORG ? DIG : S[0], { data: months.map(m => winsM[m]) })],
     });
-    rankChart('drCats', Object.entries(st.cats || {}).map(([k, v]) => ({ name: k, v, color: CAT_COLOR[k] })).sort((a, b) => b.v - a.v), { labelW: 130 });
+    rankChart('drCats', Object.entries(st.cats || {}).map(([k, v]) => ({ name: k, v, color: CAT_COLOR[k] })).sort((a, b) => b.v - a.v), { labelW: 170 });
     const cust = [...groupBy(rows.filter(r => r.myWin), r => r.cust)].map(([k, a]) => ({ name: k, v: sum(a, r => r.myBid), tip: `${a.length} перемог` })).sort((a, b) => b.v - a.v).slice(0, 6);
     rankChart('drCust', cust, { labelW: 320, color: S[2] });
     table('drTable', {
